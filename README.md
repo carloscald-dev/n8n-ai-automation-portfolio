@@ -44,6 +44,11 @@ Collection of production-ready **n8n automation workflows**, **AI / RAG architec
 * **Features:**
   * Interactive point-of-sale GUI with item quantities, tax calculation, receipt generation, and built-in calculator.
 
+### 8. [08-odoo-crm-ai-bridge](./08-odoo-crm-ai-bridge) — Odoo ERP + n8n AI Lead Bridge
+* **Stack:** `n8n`, `Odoo ERP (res.partner & crm.lead)`, `OpenAI`, `Structured Output Parser`, `Telegram Bot API`
+* **Features:**
+  * Captures inbound leads, qualifies priority/revenue with AI, deduplicates/creates contacts in **Odoo (`res.partner`)**, logs CRM opportunities (`crm.lead`), and alerts the sales team via Telegram.
+
 ---
 
 ## How to Use These n8n Workflows

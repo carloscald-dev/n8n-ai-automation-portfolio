@@ -1,0 +1,434 @@
+{
+  "name": "Odoo CRM + IA Lead Bridge",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Captura de Lead\nRecibe prospectos desde formulario web (reemplazable por Webhook o WhatsApp).",
+        "height": 240,
+        "width": 260,
+        "color": 4
+      },
+      "id": "3291d6d1-681b-41f6-ab95-1a78c208d458",
+      "name": "Nota Captura",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Calificación con IA\nClasifica la oportunidad, estima prioridad/monto y redacta resumen y respuesta.",
+        "height": 420,
+        "width": 440,
+        "color": 6
+      },
+      "id": "60b6b3d0-6a07-41a8-8081-dd0c73b9f8ed",
+      "name": "Nota IA",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Deduplicación en Odoo\nBusca el contacto por email en `res.partner`. Si no existe, lo crea antes de abrir la oportunidad.",
+        "height": 380,
+        "width": 660,
+        "color": 5
+      },
+      "id": "a2ac9269-dd6a-44ee-9168-ffc9f310a264",
+      "name": "Nota Odoo Contactos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Registro CRM + Alerta\nCrea la oportunidad en `crm.lead` vinculada al contacto y notifica al equipo por Telegram.",
+        "height": 260,
+        "width": 480,
+        "color": 3
+      },
+      "id": "7d0cb3d9-dc4d-4f1d-989a-d8a2f23da5da",
+      "name": "Nota CRM",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Solicitud Comercial / Demo",
+        "formDescription": "Cuéntanos qué proceso necesitas automatizar o implementar en Odoo.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre Completo",
+              "placeholder": "Ej. Ana Pérez",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Empresa",
+              "placeholder": "Ej. Comercial Andes S.R.L.",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "ana@empresa.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefono",
+              "placeholder": "+591 70000000",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Necesidad / Mensaje",
+              "fieldType": "textarea",
+              "placeholder": "Necesitamos implementar Odoo Inventario y conectar WhatsApp...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a2a092d-8c9b-425a-ad5c-36e8086ad0fc",
+      "name": "Captura de Lead",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        220
+      ],
+      "webhookId": "odoo-crm-lead-form"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analiza esta solicitud comercial y clasifícala para nuestro CRM de Odoo:\n\nNombre: {{ $json['Nombre Completo'] }}\nEmpresa: {{ $json['Empresa'] || 'No especificada' }}\nEmail: {{ $json['Email'] }}\nMensaje: {{ $json['Necesidad / Mensaje'] }}\n\nDevuelve exactamente el JSON solicitado. En priority usa: '0' (Baja), '1' (Media), '2' (Alta), '3' (Muy Alta). En estimated_revenue devuelve un número estimado en USD si se deduce del alcance (o 0 si no hay monto claro).",
+        "hasOutputParser": true
+      },
+      "id": "655deae0-a08b-4ca9-9458-65388d87a535",
+      "name": "Calificación IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8f1515b6-c451-4b69-b744-4991f0abbc6b",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -280,
+        420
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"opportunity_title\": {\n      \"type\": \"string\"\n    },\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Automatización n8n\",\n        \"Implementación Odoo\",\n        \"Agentes IA\",\n        \"Soporte / Consultoría\",\n        \"Otro\"\n      ]\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"0\",\n        \"1\",\n        \"2\",\n        \"3\"\n      ]\n    },\n    \"estimated_revenue\": {\n      \"type\": \"number\"\n    },\n    \"ai_summary\": {\n      \"type\": \"string\"\n    },\n    \"suggested_reply\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"opportunity_title\",\n    \"category\",\n    \"priority\",\n    \"estimated_revenue\",\n    \"ai_summary\",\n    \"suggested_reply\"\n  ]\n}"
+      },
+      "id": "34ad2a2b-b068-4742-ba78-16cbace62182",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "contact",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1,
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "email",
+              "operator": "equal",
+              "value": "={{ $('Captura de Lead').item.json.Email }}"
+            }
+          ]
+        },
+        "options": {
+          "fieldsList": [
+            "id",
+            "name",
+            "email"
+          ]
+        }
+      },
+      "id": "72960a57-cdb7-4da2-ac48-3f2f3b13690f",
+      "name": "Odoo: Buscar Contacto",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "position": [
+        180,
+        220
+      ],
+      "credentials": {
+        "odooApiKeyApi": {
+          "id": "CONFIGURE_YOUR_ODOO_CREDENTIAL_ID",
+          "name": "Odoo API Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "becca828-45dc-4813-a3da-f8caee3d539a",
+              "leftValue": "={{ String($json.id || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f3e92295-c576-462b-8167-82cc4d6b05df",
+      "name": "¿Contacto Existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        390,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "contact",
+        "operation": "create",
+        "fieldsToSend": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Captura de Lead').item.json['Nombre Completo'] }}",
+            "email": "={{ $('Captura de Lead').item.json.Email }}",
+            "phone": "={{ $('Captura de Lead').item.json.Telefono || '' }}",
+            "comment": "={{ 'Empresa: ' + ($('Captura de Lead').item.json.Empresa || 'N/A') + ' | Lead capturado vía n8n' }}"
+          }
+        }
+      },
+      "id": "d7981b9a-234e-48b2-a344-74b07da7533c",
+      "name": "Odoo: Crear Contacto",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        600,
+        340
+      ],
+      "credentials": {
+        "odooApiKeyApi": {
+          "id": "CONFIGURE_YOUR_ODOO_CREDENTIAL_ID",
+          "name": "Odoo API Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "opportunity",
+        "operation": "create",
+        "fieldsToSend": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Calificación IA').item.json.output.opportunity_title }}",
+            "partner_id": "={{ $json.id }}",
+            "email_from": "={{ $('Captura de Lead').item.json.Email }}",
+            "phone": "={{ $('Captura de Lead').item.json.Telefono || '' }}",
+            "expected_revenue": "={{ $('Calificación IA').item.json.output.estimated_revenue }}",
+            "priority": "={{ $('Calificación IA').item.json.output.priority }}",
+            "description": "={{ 'Categoría: ' + $('Calificación IA').item.json.output.category + '\\nEmpresa: ' + ($('Captura de Lead').item.json.Empresa || 'No especificada') + '\\n\\nResumen IA:\\n' + $('Calificación IA').item.json.output.ai_summary + '\\n\\nMensaje original:\\n' + $('Captura de Lead').item.json['Necesidad / Mensaje'] + '\\n\\nRespuesta sugerida:\\n' + $('Calificación IA').item.json.output.suggested_reply }}"
+          }
+        }
+      },
+      "id": "571b93bc-355e-408e-92bb-2f7970caf5fa",
+      "name": "Odoo: Crear Oportunidad",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        880,
+        220
+      ],
+      "credentials": {
+        "odooApiKeyApi": {
+          "id": "CONFIGURE_YOUR_ODOO_CREDENTIAL_ID",
+          "name": "Odoo API Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ '🚀 *Nuevo Lead en Odoo CRM*\\n\\n*Oportunidad:* ' + $('Calificación IA').item.json.output.opportunity_title + '\\n*ID Odoo:* ' + $json.id + '\\n*Categoría:* ' + $('Calificación IA').item.json.output.category + '\\n*Prioridad:* ' + $('Calificación IA').item.json.output.priority + '/3\\n*Ingreso estimado:* $' + $('Calificación IA').item.json.output.estimated_revenue + '\\n\\n*Cliente:* ' + $('Captura de Lead').item.json['Nombre Completo'] + ' (' + ($('Captura de Lead').item.json.Empresa || 'Sin empresa') + ')\\n*Email:* ' + $('Captura de Lead').item.json.Email + '\\n\\n*Resumen IA:* ' + $('Calificación IA').item.json.output.ai_summary }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "b265a244-e708-4660-afc5-9868af36ed32",
+      "name": "Telegram: Alerta Lead",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        220
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Captura de Lead": {
+      "main": [
+        [
+          {
+            "node": "Calificación IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calificación IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Calificación IA",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calificación IA": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Buscar Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Buscar Contacto": {
+      "main": [
+        [
+          {
+            "node": "¿Contacto Existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Contacto Existe?": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Crear Oportunidad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odoo: Crear Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Crear Contacto": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Crear Oportunidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Crear Oportunidad": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Alerta Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
