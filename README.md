@@ -56,5 +56,5 @@ Collection of production-ready **n8n automation workflows**, **AI / RAG architec
 ## Contact & Links
 * **Portfolio:** [carloscald-dev.github.io](https://carloscald-dev.github.io)
 * **LinkedIn:** [linkedin.com/in/carloscalderonengineer](https://www.linkedin.com/in/carloscalderonengineer/)
-* **Email:** carlos.calderon19@outlook.com
+* **Email:** carloscalderon.dev@gmail.com
 * **Location:** Santa Cruz, Bolivia (GMT-4 · Remote)
