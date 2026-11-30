@@ -1,0 +1,175 @@
+{
+  "name": "HistorialBTC",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 10000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "id": "7f8b61a6-dabb-4efa-a409-38d5fdad9a82",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst prices = items[0].json.prices; // Obtén los precios de la respuesta\n\n// Convierte los timestamps a fechas legibles\nconst processedData = prices.map(price => {\n  const timestamp = new Date(price[0]); // Toma el primer valor como timestamp\n  const date = timestamp.toLocaleString(); // Convierte a fecha legible\n  const priceInUSD = price[1]; // El segundo valor es el precio en USD\n  return { date, priceInUSD }; // Devuelve un objeto con la fecha y el precio\n});\n\nreturn processedData.map(item => ({\n  json: item\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -320
+      ],
+      "id": "5dbd1f6a-291c-48fd-9d35-74eb25f2c02f",
+      "name": "Code",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "363b2f13-c071-44af-8d67-2bf515a67799",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $json[\"0\"] }}",
+        "format": "custom",
+        "customFormat": "dd-MM-yyyy HH:mm",
+        "outputFieldName": "Fecha",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "140df35e-6858-4dd7-a151-0458de470457",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "prices",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ],
+      "id": "6ee42752-a1a1-470d-b958-4110d1037011",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d650e4ae-3adf-45dd-abfc-2e29f1a28c9b",
+              "name": "Fecha",
+              "value": "={{ $json.Fecha }}",
+              "type": "string"
+            },
+            {
+              "id": "134be2f7-7040-4a77-980f-f5c763c7c19a",
+              "name": "Precio",
+              "value": "={{ $('Split Out').item.json['1'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        940,
+        0
+      ],
+      "id": "3edfe9a4-92d8-4ad3-8104-877d86a4f507",
+      "name": "Edit Fields",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        []
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01d029c8-33a1-4290-ae9e-3db42cf0e448",
+  "meta": {
+    "instanceId": "9134702327427edccd8eddc70edf2587a5ec126345dc87023d078ac1ebe3251c"
+  },
+  "id": "XkvzgJLr3kw8UeUC",
+  "tags": []
+}

@@ -1,0 +1,175 @@
+{
+  "name": "Organizador de CVs con IA",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Postulación",
+        "formDescription": "Postulación al puesto de Asistente",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "¿Cuál es tu nombre?",
+              "placeholder": "Nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Curriculum Vitae (.pdf)",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "87b2e377-1657-45a2-b4b5-61a71ac89792",
+      "name": "On form submission",
+      "webhookId": "c68f85a0-fa51-43ca-890b-5911845562e9"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Curriculum_Vitae___pdf_",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "bca47422-9da8-49d0-acbe-b60fd5c2f590",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=El curriculum vitae (CV) del postulante es:  {{ $json.text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Extraiga información relevante del CV del candidato para el puesto de Gerente General de Operaciones en la industria manufacturera. Al redactar la carta de presentación, utilice solo unos pocos párrafos, en un tono formal y profesional, ya que se introducirá en un formulario en línea."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        440,
+        0
+      ],
+      "id": "21770770-cde6-46bf-abda-af24e20e5724",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        240
+      ],
+      "id": "8ed74f4d-62e6-4a30-9f42-8956c34d55a3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"Nombre\": {\"type\": \"string\"},\n\t\t\"Dirección\": {\"type\": \"string\"},\n        \"Correo\": {\"type\": \"string\"},\n        \"Celular\": {\"type\": \"string\"},\n        \"Educación\": {\"type\": \"string\"},\n        \"Habilidades y Tecnología\": {\"type\": \"string\"},\n        \"Años de experiencia\":{\"type\": \"string\"}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        220
+      ],
+      "id": "28f0b56d-4900-46e8-a21c-47719d5cc58a",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e13c0fe2-1cfb-49a2-be26-59c5aa9ea89e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9134702327427edccd8eddc70edf2587a5ec126345dc87023d078ac1ebe3251c"
+  },
+  "id": "VniewbA3NpIk1XLS",
+  "tags": []
+}

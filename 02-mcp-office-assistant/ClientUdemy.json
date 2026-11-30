@@ -1,0 +1,167 @@
+{
+  "name": "ClientUdemy",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "1f396b9d-6cab-4bc8-a4e4-723870080237",
+      "name": "When chat message received",
+      "webhookId": "75e094e6-7d7d-4a4c-a867-b714878df013"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Eres un asistente de oficina muy útil. En este momento estamos en {{ $now }}. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -48
+      ],
+      "id": "37fed7a7-3878-4d97-a051-3ac9148498f3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        160
+      ],
+      "id": "eac7528a-6c47-48a7-a14b-1ff546da7601",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        160
+      ],
+      "id": "c05df9ac-ccd1-4e6e-9636-27f291d26ad8",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://n8n-curso-n8n.iqkkjj.easypanel.host/mcp/curso/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        240,
+        208
+      ],
+      "id": "3f10003c-f904-487c-9c64-bcc431f9125c",
+      "name": "MCP Client Google Cloud"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://n8n-curso-n8n.iqkkjj.easypanel.host/mcp/noticias/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        400,
+        144
+      ],
+      "id": "41f8c437-e7ca-4e59-93d3-480c70427be3",
+      "name": "MCP Client Noticias"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client Google Cloud": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client Noticias": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "America/Lima"
+  },
+  "versionId": "3f656faf-cd40-4f28-8ecb-d4764dfa5dfa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7542d6f6358205540c2fb38908741282ad27583d3ce799094f1ec3687473b5cb"
+  },
+  "id": "rEJQBZ2adKjWhSE2",
+  "tags": []
+}

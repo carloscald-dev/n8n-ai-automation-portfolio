@@ -1,0 +1,173 @@
+{
+  "name": "CargadelCodigoPenal_18",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        -80
+      ],
+      "id": "943132f3-642d-480f-aab0-5923a05d673a",
+      "name": "When chat message received",
+      "webhookId": "e09c8bff-fe21-4784-8b28-7370a33a54ef"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -80
+      ],
+      "id": "e7ba5a3d-3ea3-4f76-b349-020ac94ca4d9",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = String($input.first().json.text || \"\");\n\n// Detectar capítulos\nconst capRegex = /CAP[IÍ]TULO\\s+[IVXLC]+[\\s\\n]+([^\\n]+)/gi;\nconst caps = [];\nlet capMatch;\nwhile ((capMatch = capRegex.exec(texto)) !== null) {\n  const index = capMatch.index;\n  const capitulo = capMatch[0].match(/CAP[IÍ]TULO\\s+[IVXLC]+/i)[0].trim();\n  const nombre = capMatch[1].trim();\n  caps.push({ index, capitulo, nombre });\n}\n\n// Mejor expresión regular para artículos\nconst articuloRegex = /Artículo\\s+((?:\\d+(?:-?[A-F])?)|(?:[IVXLCDM]+))[°º]?\\.-\\s*((?:.*?(?:\\n|$))+?)(?=(?:^|\\n)Artículo\\s+(?:\\d+(?:-?[A-F])?|[IVXLCDM]+)[°º]?\\.-|(?:^|\\n)(?:CAP[IÍ]TULO|T[IÍ]TULO|SECCI[ÓO]N)|\\Z)/gmi;\nconst matches = [...texto.matchAll(articuloRegex)];\n\nconst resultado = matches.map(match => {\n  const raw = match[1]; \n  const articuloIndex = match.index;\n\n  let contenido = match[2]\n    .replace(/\\r/g, '')\n    .split('\\n')\n    .map(line => line.trim())\n    .filter(line => line.length > 0)\n    .join('\\n');\n\n  const descripcion = `Artículo ${raw}°.- ${contenido}`;\n\n  const cap = caps.filter(c => c.index <= articuloIndex).pop();\n  const capituloNumero = cap ? cap.capitulo : null;\n  const capituloNombre = cap ? cap.nombre : null;\n\n  return {\n    artículo: `${raw}`,\n    descripcion,\n    capituloNumero,\n    capituloNombre\n  };\n});\n\nreturn resultado.map(r => ({ json: r }));\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        32
+      ],
+      "id": "ba9286be-98f8-4f6d-ad14-69186a8a925c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        -80
+      ],
+      "id": "d6c4181f-181c-4ed4-8f3d-036f336d0e3d",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "Supabase account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        144
+      ],
+      "id": "502ff553-37fe-400f-adab-064d35311eee",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "CONFIGURE_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        144
+      ],
+      "id": "54d5710a-cfd4-4f28-9ba0-6925f57fbe67",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        []
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f0f19d3f-a003-4a4a-bdad-662de42a7fb5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7542d6f6358205540c2fb38908741282ad27583d3ce799094f1ec3687473b5cb"
+  },
+  "id": "RPOjYBfrmdebyT1R",
+  "tags": []
+}

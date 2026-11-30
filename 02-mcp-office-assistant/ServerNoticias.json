@@ -1,0 +1,108 @@
+{
+  "name": "ServerNoticias",
+  "nodes": [
+    {
+      "parameters": {
+        "description": "este tool nos trae noticias de la CNN",
+        "workflowId": {
+          "__rl": true,
+          "value": "eAbz0D6K4gV0SsvW",
+          "mode": "list",
+          "cachedResultName": "cnn scraping"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        112
+      ],
+      "id": "b9ea8b06-9b7b-4f86-8094-ffe4000339b6",
+      "name": "Noticias CNN"
+    },
+    {
+      "parameters": {
+        "description": "este tool nos trae noticias de la BBC",
+        "workflowId": {
+          "__rl": true,
+          "value": "dlgq0NVireIcSRyL",
+          "mode": "list",
+          "cachedResultName": "bbc scraping"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        80
+      ],
+      "id": "45954fc9-7b50-44ae-b3ec-0e161f13534f",
+      "name": "Noticias BBC"
+    },
+    {
+      "parameters": {
+        "path": "noticias"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -80
+      ],
+      "id": "78c9803a-abfe-404d-a6f0-d5a7ecc31203",
+      "name": "MCP Server Noticias",
+      "webhookId": "35c37def-7a21-4b0c-80fa-ad5f46fca20e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Noticias CNN": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Noticias",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Noticias BBC": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Noticias",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4a031891-5ffb-44b2-b7f2-7fee170a4819",
+  "meta": {
+    "instanceId": "7542d6f6358205540c2fb38908741282ad27583d3ce799094f1ec3687473b5cb"
+  },
+  "id": "LrnkDbIE8d1tTN4b",
+  "tags": []
+}
